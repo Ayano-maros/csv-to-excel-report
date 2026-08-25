@@ -1,0 +1,33 @@
+{
+  "name": "csv-to-excel-report",
+  "version": "1.0.0",
+  "description": "取引先CSVの取込・バリデーション・Excelレポート出力ツール（ブラウザ内完結）",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ayano-maros/csv-to-excel-report.git"
+  },
+  "author": "",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/Ayano-maros/csv-to-excel-report/issues"
+  },
+  "homepage": "https://github.com/Ayano-maros/csv-to-excel-report#readme",
+  "devDependencies": {
+    "@types/node": "^22.15.3",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.1.4"
+  },
+  "dependencies": {
+    "xlsx": "^0.18.5"
+  }
+}
