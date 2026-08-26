@@ -39,6 +39,22 @@
 | SheetJS (xlsx) | Excelファイル生成 |
 | Vitest | テスト |
 
+## デプロイ
+
+デモは GitHub Pages（`gh-pages` ブランチ配信）で公開している。
+**main へマージしただけでは公開ページは変わらない。** 次を実行すること。
+
+```
+npm run deploy
+```
+
+ビルド（`dist/` の生成 + 設計書HTMLの生成）から `gh-pages` への push までを行う。
+反映まで数十秒かかる。
+
+> GitHub Actions を使っていないのは、このリポジトリを操作する OAuth トークンに
+> `workflow` スコープが無く、ワークフローファイルを push できないため。
+
+
 ## セットアップ
 
 ```bash
