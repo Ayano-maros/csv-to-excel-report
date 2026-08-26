@@ -296,3 +296,71 @@ footer {
   font-size: 0.8rem;
   opacity: 0.75;
 }
+
+/* ---- 説明セクション ---- */
+.about {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 24px;
+}
+.about h2 {
+  font-size: 1.125rem;
+  margin-bottom: 12px;
+}
+.about h3 {
+  font-size: 0.95rem;
+  margin-top: 16px;
+  margin-bottom: 8px;
+}
+.about-problems,
+.about-features {
+  padding-left: 1.4em;
+  margin-bottom: 4px;
+  color: var(--color-text);
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+.about-problems li,
+.about-features li {
+  margin-bottom: 4px;
+}
+.scope-table-wrap {
+  overflow-x: auto;
+  margin: 8px 0;
+}
+.scope-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+.scope-table th,
+.scope-table td {
+  text-align: left;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+.scope-table th {
+  font-weight: 600;
+  background: #f9fafb;
+}
+.scope-table td:first-child {
+  color: var(--color-success);
+}
+.scope-table td:last-child {
+  color: var(--color-text-secondary);
+}
+.about-security {
+  margin-top: 16px;
+  font-size: 0.875rem;
+  padding: 8px 12px;
+  background: var(--color-success-bg);
+  border-radius: var(--radius);
+  color: var(--color-success);
+}
+.about-disclaimer {
+  margin-top: 8px;
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+}
