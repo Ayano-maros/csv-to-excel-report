@@ -31,6 +31,30 @@ fileInput.addEventListener("change", () => {
   if (file) processFile(file);
 });
 
+// サンプルCSVの「試す」ボタン。public/samples を相対パスで取得する
+// （vite の base が "./" のため、GitHub Pages のサブパス配信でもそのまま解決される）
+document.querySelectorAll<HTMLButtonElement>("[data-sample]").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const name = btn.dataset.sample;
+    if (!name) return;
+    const label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "読込中…";
+    try {
+      const res = await fetch(`samples/${name}`);
+      if (!res.ok) throw new Error(String(res.status));
+      const blob = await res.blob();
+      await processFile(new File([blob], name));
+      resultSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch {
+      window.alert(`サンプルの読み込みに失敗しました: ${name}`);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = label;
+    }
+  });
+});
+
 let lastResult: ReturnType<typeof validate> | null = null;
 let lastFilename = "";
 

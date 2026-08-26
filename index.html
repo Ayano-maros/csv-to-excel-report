@@ -20,8 +20,92 @@
 
       <div id="result-section"></div>
 
+      <section class="samples">
+        <h2>サンプルCSVで試す</h2>
+        <p class="samples-intro">
+          ファイルを用意しなくても動作を確認できます。
+          <strong>正常系だけでなく、実務で実際に届く「壊れたCSV」でどう振る舞うか</strong>を試せます。
+        </p>
+
+        <ol class="steps">
+          <li>「試す」を押す（または任意のCSVをドラッグ＆ドロップ）</li>
+          <li>検証結果が出る。エラーは<strong>「何行目の・どの列が・どう不正か」</strong>まで一覧表示される</li>
+          <li>「Excelレポートをダウンロード」でxlsxを取得（サマリー／検証済みデータ／エラー詳細の3シート）</li>
+        </ol>
+
+        <div class="sample-table-wrap">
+          <table class="sample-table">
+            <thead>
+              <tr>
+                <th>サンプル</th>
+                <th>入っているもの</th>
+                <th>確認できること</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><a href="samples/normal.csv" download>normal.csv</a></td>
+                <td>不備のない8列のデータ</td>
+                <td>全件が検証を通り、Excelレポートを出力できる</td>
+                <td><button class="btn btn-try" data-sample="normal.csv">試す</button></td>
+              </tr>
+              <tr>
+                <td><a href="samples/empty-fields.csv" download>empty-fields.csv</a></td>
+                <td>必須項目が空欄の行</td>
+                <td>空欄になっている行と列を特定して報告する</td>
+                <td><button class="btn btn-try" data-sample="empty-fields.csv">試す</button></td>
+              </tr>
+              <tr>
+                <td><a href="samples/missing-columns.csv" download>missing-columns.csv</a></td>
+                <td>必須列そのものが無い（3列しかない）</td>
+                <td>不足している列を検出する</td>
+                <td><button class="btn btn-try" data-sample="missing-columns.csv">試す</button></td>
+              </tr>
+              <tr>
+                <td><a href="samples/short-rows.csv" download>short-rows.csv</a></td>
+                <td>行によって列数が足りない</td>
+                <td>列数が足りない行を特定する</td>
+                <td><button class="btn btn-try" data-sample="short-rows.csv">試す</button></td>
+              </tr>
+              <tr>
+                <td><a href="samples/type-mismatch.csv" download>type-mismatch.csv</a></td>
+                <td>取引金額が「百五十万」など、型の合わない値</td>
+                <td>型が合わない値を検出する</td>
+                <td><button class="btn btn-try" data-sample="type-mismatch.csv">試す</button></td>
+              </tr>
+              <tr>
+                <td><a href="samples/mixed-width.csv" download>mixed-width.csv</a></td>
+                <td>全角数字・全角記号の混入</td>
+                <td>全角と半角の混在を検出する</td>
+                <td><button class="btn btn-try" data-sample="mixed-width.csv">試す</button></td>
+              </tr>
+              <tr>
+                <td><a href="samples/wrong-column-order.csv" download>wrong-column-order.csv</a></td>
+                <td>列の並び順が違う</td>
+                <td>ヘッダ名で対応付けるため、並び順が違っても処理できる</td>
+                <td><button class="btn btn-try" data-sample="wrong-column-order.csv">試す</button></td>
+              </tr>
+              <tr>
+                <td><a href="samples/sjis.csv" download>sjis.csv</a></td>
+                <td>Shift_JIS（cp932）で保存されたファイル</td>
+                <td>文字コードを自動判定し、文字化けせずに読む</td>
+                <td><button class="btn btn-try" data-sample="sjis.csv">試す</button></td>
+              </tr>
+              <tr>
+                <td><a href="samples/header-only.csv" download>header-only.csv</a></td>
+                <td>ヘッダ行のみでデータが0件</td>
+                <td>データが無い場合にどう扱われるか</td>
+                <td><button class="btn btn-try" data-sample="header-only.csv">試す</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       <footer>
         <p>CSV検証 &amp; Excelレポート出力ツール &mdash; すべての処理はブラウザ内で完結します</p>
+        <p class="disclaimer">自主制作／検証開発のポートフォリオ作品です。実案件の納品物ではありません。</p>
       </footer>
     </div>
     <script type="module" src="/src/main.ts"></script>
