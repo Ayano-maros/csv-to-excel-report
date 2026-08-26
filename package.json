@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "tsc && vite build && tsx scripts/build-docs.ts",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -23,6 +23,8 @@
   "homepage": "https://github.com/Ayano-maros/csv-to-excel-report#readme",
   "devDependencies": {
     "@types/node": "^22.15.3",
+    "marked": "^18.0.11",
+    "tsx": "^4.23.12",
     "typescript": "^5.8.3",
     "vite": "^6.3.5",
     "vitest": "^3.1.4"
