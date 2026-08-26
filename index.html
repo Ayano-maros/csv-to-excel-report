@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CSV検証 &amp; Excelレポート出力ツール</title>
+    <script type="module" crossorigin src="./assets/index-D1Sy4npO.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CkRjQniJ.css">
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>CSV検証 &amp; Excelレポート出力</h1>
+        <p>取引先CSVを取り込み、データを検証してExcelレポートを出力します</p>
+      </header>
+
+      <div class="drop-zone" id="drop-zone">
+        <p>CSVファイルをドラッグ＆ドロップ、またはクリックして選択</p>
+        <span class="hint">UTF-8 / Shift_JIS（cp932）対応 ・ すべてブラウザ内で処理（データは外部に送信されません）</span>
+      </div>
+      <input type="file" id="file-input" accept=".csv" />
+
+      <div id="result-section"></div>
+
+      <footer>
+        <p>CSV検証 &amp; Excelレポート出力ツール &mdash; すべての処理はブラウザ内で完結します</p>
+      </footer>
+    </div>
+  </body>
+</html>
