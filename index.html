@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CSV検証 &amp; Excelレポート出力ツール</title>
-    <script type="module" crossorigin src="./assets/index-CVaNdnXs.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-aVMFvllh.css">
+    <script type="module" crossorigin src="./assets/index-CnKA-yJ9.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-mJFPbnhW.css">
   </head>
   <body>
     <div class="container">
@@ -13,6 +13,53 @@
         <h1>CSV検証 &amp; Excelレポート出力</h1>
         <p>取引先CSVを取り込み、データを検証してExcelレポートを出力します</p>
       </header>
+
+      <section class="about">
+        <h2>こんな場面で困っていませんか?</h2>
+        <ul class="about-problems">
+          <li>取引先ごとにCSVの形式がバラバラで、列の並びや文字コードが違う</li>
+          <li>目視で1行ずつ確認していて、時間がかかる上に見落としが出る</li>
+          <li>Excelに貼り付けて手動で整形するのが毎回の作業になっている</li>
+        </ul>
+
+        <h3>このツールでできること</h3>
+        <ul class="about-features">
+          <li>CSVファイルをドラッグ&amp;ドロップするだけで、<strong>行・列レベルの具体的なエラーを自動検出</strong></li>
+          <li>文字コード（UTF-8 / Shift_JIS）を<strong>自動判定</strong>。文字化けしない</li>
+          <li>列の並び順が違うCSVでも、ヘッダ名で自動的に対応付け</li>
+          <li>検証結果を<strong>Excelレポート</strong>（サマリー / 検証済みデータ / エラー詳細の3シート）としてダウンロード</li>
+        </ul>
+
+        <h3>対応範囲</h3>
+        <div class="scope-table-wrap">
+          <table class="scope-table">
+            <thead>
+              <tr><th>できること</th><th>できないこと</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>取引先マスター形式のCSVに対応</td>
+                <td>任意のフォーマットへの汎用対応</td>
+              </tr>
+              <tr>
+                <td>必須項目・型・文字数・パターンの検証</td>
+                <td>データの中身の正しさの判定（実在する取引先かなど）</td>
+              </tr>
+              <tr>
+                <td>全角数字・記号の混入を警告</td>
+                <td>自動修正・自動変換</td>
+              </tr>
+              <tr>
+                <td>UTF-8 / Shift_JIS の自動判定</td>
+                <td>EUC-JP 等の文字コード</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="about-security"><strong>データは外部に送信されません。</strong>すべての処理はお使いのブラウザ内で完結します。</p>
+        <p class="about-disclaimer">自主制作／検証開発のポートフォリオ作品です。実案件の納品物ではありません。</p>
+      </section>
 
       <div class="drop-zone" id="drop-zone">
         <p>CSVファイルをドラッグ＆ドロップ、またはクリックして選択</p>
@@ -103,6 +150,28 @@
             </tbody>
           </table>
         </div>
+      </section>
+
+      <section class="docs">
+        <h2>この作品の資料</h2>
+        <p class="docs-intro">
+          要件定義から設計・実装・テストまで一人で担当しました。
+          <strong>実際に作成した書面を公開しています。</strong>
+        </p>
+        <ul class="doc-links">
+          <li>
+            <a href="https://github.com/Ayano-maros/csv-to-excel-report/blob/main/docs/requirements.md" target="_blank" rel="noopener">要件定義書</a>
+            <span>解決する業務課題 / スコープ（やること・やらないこと） / 機能要件 / 非機能要件 / 受入条件</span>
+          </li>
+          <li>
+            <a href="https://github.com/Ayano-maros/csv-to-excel-report/blob/main/docs/design.md" target="_blank" rel="noopener">設計書</a>
+            <span>全体構成とデータフロー / モジュールの責務 / バリデーション仕様 / エラーと警告の切り分け方針 / テスト方針</span>
+          </li>
+          <li>
+            <a href="https://github.com/Ayano-maros/csv-to-excel-report" target="_blank" rel="noopener">ソースコード</a>
+            <span>TypeScript / Vite / SheetJS。ユニットテスト29件</span>
+          </li>
+        </ul>
       </section>
 
       <footer>
