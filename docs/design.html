@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>設計書 - CSV検証 &amp; Excelレポート出力ツール</title>
+    <link rel="stylesheet" href="../assets/docs.css" />
+  </head>
+  <body>
+    <div class="doc-container">
+      <nav class="doc-nav">
+        <a href="../index.html">&larr; デモに戻る</a>
+        <span class="doc-nav-sep">|</span>
+        <a href="requirements.html">要件定義書</a>
+        <a href="design.html">設計書</a>
+      </nav>
+      <article class="doc-body">
+        <h1>設計書: CSV検証 &amp; Excelレポート出力ツール</h1>
+<blockquote>
+<p>自主制作／検証開発であり、実案件の納品物ではありません。</p>
+</blockquote>
+<h2>全体構成とデータフロー</h2>
+<pre><code>CSVファイル（バイナリ）
+  │
+  ├─ 文字コード判定（BOM検出 → UTF-8妥当性 → Shift_JISフォールバック）
+  │
+  ├─ テキストへのデコード
+  │
+  ├─ CSVパース（ヘッダ行 + データ行への分離、引用符処理）
+  │
+  ├─ スキーマベースのバリデーション
+  │   ├─ ヘッダ名による列マッチング
+  │   ├─ 必須列の存在チェック
+  │   ├─ 行ごとの列数チェック
+  │   └─ フィールド単位の検証（必須/型/文字数/パターン/全角）
+  │
+  ├─ 画面への検証結果表示
+  │
+  └─ Excelレポート生成・ダウンロード
+</code></pre>
+<p>すべての処理はブラウザ内で完結する。<code>fetch</code> はサンプルCSVの読み込み（同一オリジン内の静的ファイル）にのみ使用し、ユーザーのデータを外部に送信する通信は行わない。</p>
+<h2>モジュール構成と責務</h2>
+<table>
+<thead>
+<tr>
+<th>モジュール</th>
+<th>ファイル</th>
+<th>責務</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>types</td>
+<td><code>src/types.ts</code></td>
+<td>型定義。<code>ColumnDef</code>, <code>ValidationError</code>, <code>ParseResult</code>, <code>ValidationResult</code>, <code>Schema</code></td>
+</tr>
+<tr>
+<td>csv-parser</td>
+<td><code>src/csv-parser.ts</code></td>
+<td>文字コード判定、バイナリからのデコード、CSV行の分割</td>
+</tr>
+<tr>
+<td>schema</td>
+<td><code>src/schema.ts</code></td>
+<td>バリデーション対象のスキーマ定義（取引先マスター: 8列）</td>
+</tr>
+<tr>
+<td>validator</td>
+<td><code>src/validator.ts</code></td>
+<td>スキーマに基づくバリデーション。ヘッダマッチング、フィールド検証</td>
+</tr>
+<tr>
+<td>excel-writer</td>
+<td><code>src/excel-writer.ts</code></td>
+<td>SheetJS を使った <code>.xlsx</code> ファイルの生成</td>
+</tr>
+<tr>
+<td>main</td>
+<td><code>src/main.ts</code></td>
+<td>エントリポイント。画面のイベントハンドリング、結果の描画</td>
+</tr>
+<tr>
+<td>style</td>
+<td><code>src/style.css</code></td>
+<td>UIのスタイル定義</td>
+</tr>
+</tbody></table>
+<h3>依存関係</h3>
+<pre><code>main.ts
+  ├── csv-parser.ts（パース処理）
+  ├── validator.ts（検証処理）
+  │     └── types.ts（型定義）
+  ├── excel-writer.ts（Excel出力）
+  │     ├── types.ts（型定義）
+  │     └── xlsx（外部ライブラリ: SheetJS）
+  ├── schema.ts（スキーマ定義）
+  │     └── types.ts（型定義）
+  └── style.css
+</code></pre>
+<p>外部ライブラリへの依存は <code>xlsx</code>（SheetJS）のみ。CSV パース・文字コード判定・バリデーションはすべて自前実装。</p>
+<h2>文字コード判定の設計</h2>
+<p>判定順序:</p>
+<ol>
+<li><strong>BOM検出</strong>: 先頭3バイトが <code>EF BB BF</code> なら <code>UTF-8 (BOM)</code></li>
+<li><strong>UTF-8妥当性検査</strong>: バイト列全体がRFC 3629に準拠した有効なUTF-8シーケンスかを検査。有効なら <code>UTF-8</code></li>
+<li><strong>フォールバック</strong>: 上記に該当しなければ <code>Shift_JIS</code> として <code>TextDecoder(&quot;shift_jis&quot;)</code> でデコード</li>
+</ol>
+<p>UTF-8妥当性検査はバイト列を先頭から走査し、各マルチバイトシーケンスの先頭バイトと後続バイトの範囲を厳密に検証する（オーバーロング符号化の検出を含む）。</p>
+<h2>バリデーション仕様</h2>
+<h3>スキーマ定義（取引先マスター）</h3>
+<table>
+<thead>
+<tr>
+<th>列名（name）</th>
+<th>表示名（label）</th>
+<th>必須</th>
+<th>型</th>
+<th>文字数上限</th>
+<th>パターン</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>partner_code</td>
+<td>取引先コード</td>
+<td>必須</td>
+<td>text</td>
+<td>10</td>
+<td>英数字のみ <code>^[A-Za-z0-9]+$</code></td>
+</tr>
+<tr>
+<td>partner_name</td>
+<td>取引先名</td>
+<td>必須</td>
+<td>text</td>
+<td>100</td>
+<td>-</td>
+</tr>
+<tr>
+<td>postal_code</td>
+<td>郵便番号</td>
+<td>任意</td>
+<td>postalCode</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>address</td>
+<td>住所</td>
+<td>任意</td>
+<td>text</td>
+<td>200</td>
+<td>-</td>
+</tr>
+<tr>
+<td>phone</td>
+<td>電話番号</td>
+<td>任意</td>
+<td>phone</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>email</td>
+<td>メールアドレス</td>
+<td>任意</td>
+<td>email</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>start_date</td>
+<td>取引開始日</td>
+<td>任意</td>
+<td>date</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>amount</td>
+<td>取引金額</td>
+<td>任意</td>
+<td>number</td>
+<td>-</td>
+<td>-</td>
+</tr>
+</tbody></table>
+<h3>ヘッダマッチング</h3>
+<p>CSVのヘッダ行の各セルをスキーマの <code>label</code>（表示名）または <code>name</code>（内部名）と照合する。一致した列をスキーマの列定義に紐付ける。列の並び順に依存しないため、列順が入れ替わったCSVも処理できる。</p>
+<h3>フィールド検証の順序</h3>
+<ol>
+<li><strong>空チェック</strong>: 値が空文字列なら、必須列の場合のみエラー。空欄の場合は以降の検証をスキップ</li>
+<li><strong>文字数上限</strong>: <code>maxLength</code> が定義されている場合、値の文字数を検査</li>
+<li><strong>パターンマッチ</strong>: <code>pattern</code>（正規表現）が定義されている場合、値を検査</li>
+<li><strong>型チェック</strong>: 全角文字を半角に正規化した上で各型の形式を検査（後述）</li>
+<li><strong>全角混在チェック</strong>: 正規化前と正規化後で値が異なる場合、警告</li>
+</ol>
+<h3>型チェックの詳細</h3>
+<table>
+<thead>
+<tr>
+<th>型</th>
+<th>判定内容</th>
+<th>正規化</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>number</td>
+<td>カンマ除去後に <code>-?\d+(\.\d+)?</code> にマッチ</td>
+<td>全角→半角</td>
+</tr>
+<tr>
+<td>date</td>
+<td><code>YYYY/MM/DD</code> or <code>YYYY-MM-DD</code> 形式チェック + <code>Date</code> オブジェクトによる実在性検証</td>
+<td>全角→半角</td>
+</tr>
+<tr>
+<td>email</td>
+<td><code>[^\s@]+@[^\s@]+\.[^\s@]+</code> にマッチ</td>
+<td>全角→半角</td>
+</tr>
+<tr>
+<td>postalCode</td>
+<td>空白除去後に <code>\d{3}-?\d{4}</code> にマッチ</td>
+<td>全角→半角</td>
+</tr>
+<tr>
+<td>phone</td>
+<td>空白除去後に <code>[\d-]+</code> のみで構成</td>
+<td>全角→半角</td>
+</tr>
+</tbody></table>
+<p>全角→半角の正規化は <code>U+FF01</code>〜<code>U+FF5E</code> の範囲を <code>U+0021</code>〜<code>U+007E</code> にマッピングする。正規化は判定にのみ使用し、出力される値は元の値のまま保持する。</p>
+<h2>エラーと警告の区別の設計方針</h2>
+<table>
+<thead>
+<tr>
+<th>分類</th>
+<th>基準</th>
+<th>例</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>エラー（error）</strong></td>
+<td>データとして受け入れられない。後工程で確実に問題になる</td>
+<td>必須項目の空欄、型不一致（数値欄に文字）、存在しない日付、必須列の欠落、列数不足</td>
+</tr>
+<tr>
+<td><strong>警告（warning）</strong></td>
+<td>処理はできるが、意図しない入力の可能性がある</td>
+<td>全角数字・記号の混入</td>
+</tr>
+</tbody></table>
+<p>この区別は出力にも反映される:</p>
+<ul>
+<li>エラーのある行は「検証済みデータ」シートから<strong>除外</strong>される</li>
+<li>警告のみの行は「検証済みデータ」シートに<strong>含まれる</strong>（データとしては有効）</li>
+<li>画面表示ではエラーは赤、警告はオレンジで表示</li>
+</ul>
+<p>全角混在を警告（エラーではない）にしている理由: 全角数字が意図的に使われるケース（社内コード体系等）が存在しうる。自動修正せず、判断を利用者に委ねる。</p>
+<h2>Excelレポートの構成</h2>
+<h3>シート1: サマリー</h3>
+<table>
+<thead>
+<tr>
+<th>行</th>
+<th>A列</th>
+<th>B列</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>CSV検証レポート</td>
+<td></td>
+</tr>
+<tr>
+<td>2</td>
+<td>（空行）</td>
+<td></td>
+</tr>
+<tr>
+<td>3</td>
+<td>ファイル名</td>
+<td>{入力ファイル名}</td>
+</tr>
+<tr>
+<td>4</td>
+<td>スキーマ</td>
+<td>取引先マスター</td>
+</tr>
+<tr>
+<td>5</td>
+<td>総行数</td>
+<td>{数値}</td>
+</tr>
+<tr>
+<td>6</td>
+<td>正常行数</td>
+<td>{数値}</td>
+</tr>
+<tr>
+<td>7</td>
+<td>エラー行数</td>
+<td>{数値}</td>
+</tr>
+<tr>
+<td>8</td>
+<td>警告行数</td>
+<td>{数値}</td>
+</tr>
+<tr>
+<td>9</td>
+<td>エラー件数</td>
+<td>{数値}</td>
+</tr>
+<tr>
+<td>10</td>
+<td>警告件数</td>
+<td>{数値}</td>
+</tr>
+</tbody></table>
+<h3>シート2: 検証済みデータ</h3>
+<ul>
+<li>ヘッダ行: スキーマで定義された列順（取引先コード, 取引先名, ...）</li>
+<li>データ行: エラーのない行のみ。警告のみの行は含む</li>
+<li>有効な行（エラーのない行）が1件以上ある場合に出力</li>
+</ul>
+<h3>シート3: エラー詳細</h3>
+<ul>
+<li>ヘッダ行: 行番号, 列名, 値, 内容, 重要度</li>
+<li>データ行: 全エラー・警告の一覧</li>
+<li>エラー・警告が0件の場合は出力しない</li>
+</ul>
+<h2>テスト方針とテスト観点</h2>
+<p>テストフレームワーク: Vitest（29件）</p>
+<h3>テスト観点</h3>
+<table>
+<thead>
+<tr>
+<th>観点</th>
+<th>テスト対象</th>
+<th>件数</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CSVパース</td>
+<td>正常系、空入力、ヘッダのみ、引用符内カンマ、CRLF改行</td>
+<td>5件</td>
+</tr>
+<tr>
+<td>文字コード判定</td>
+<td>UTF-8、UTF-8 BOM、Shift_JIS の各判定</td>
+<td>3件</td>
+</tr>
+<tr>
+<td>バリデーション</td>
+<td>正常データ、必須項目空欄、型不一致（数値・日付・メール・郵便番号・電話番号）、列順違い、列数不足、空行、日付の実在性、全角混在</td>
+<td>15件</td>
+</tr>
+<tr>
+<td>Excel出力</td>
+<td>シート構成、正常時の検証済みデータシート、エラー時のエラー詳細シート</td>
+<td>4件</td>
+</tr>
+<tr>
+<td>統合</td>
+<td>end-to-end のファイル処理</td>
+<td>2件</td>
+</tr>
+</tbody></table>
+<h3>テスト実行方法</h3>
+<pre><code class="language-bash">npm test          # 全件実行
+npm run test:watch  # ウォッチモード
+</code></pre>
+<h3>テストの方針</h3>
+<ul>
+<li>各モジュールの単体テストで入力と出力の対応を検証する</li>
+<li>サンプルCSV（<code>public/samples/</code>）と同等のパターンをテストデータとして使用する</li>
+<li>ブラウザAPIに依存する部分（ダウンロード処理）はテスト対象から除外し、<code>generateReportBuffer</code> でバイナリ出力まで検証する</li>
+</ul>
+
+      </article>
+      <footer class="doc-footer">
+        <a href="../index.html">&larr; デモに戻る</a>
+      </footer>
+    </div>
+  </body>
+</html>
