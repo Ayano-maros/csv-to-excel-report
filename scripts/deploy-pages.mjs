@@ -23,7 +23,12 @@ const message = process.argv.slice(2).join(" ") || "Deploy: dist を配信";
 
 /** git を同期実行して stdout を返す。cwd 既定はリポジトリルート。 */
 function git(args, cwd = ROOT) {
-  return execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
+  try {
+    return execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
+  } catch (err) {
+    const detail = String(err.stderr || err.stdout || err.message).trim();
+    throw new Error(`git ${args.join(" ")} が失敗しました\n${detail}`);
+  }
 }
 
 function remoteHasBranch() {
@@ -55,7 +60,7 @@ try {
   try {
     git(["rm", "-rq", "."], worktree);
   } catch {
-    // 空ブランチのときは対象が無く失敗するので無視してよい
+    // 空ブランチのときは対象が無く失敗する。無視してよい
   }
 
   cpSync(DIST, worktree, { recursive: true });
@@ -70,6 +75,15 @@ try {
     console.log(`配信しました: ${staged.split("\n").length} ファイル`);
     console.log("反映まで数十秒かかります。");
   }
+} catch (err) {
+  console.error(err.message);
+  if (err.message.includes("is already used by worktree")) {
+    console.error(
+      "\n別のワークツリーが gh-pages を使用中です。" +
+        "`git worktree list` で確認し、`git worktree remove --force <path>` で外してください。",
+    );
+  }
+  process.exitCode = 1;
 } finally {
   if (added) {
     try {
