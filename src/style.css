@@ -364,3 +364,23 @@ footer {
   font-size: 0.8rem;
   color: var(--color-text-secondary);
 }
+.doc-links {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 4px;
+}
+.doc-links li {
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  margin-bottom: 6px;
+  font-size: 0.875rem;
+}
+.doc-links a {
+  color: var(--color-primary);
+  text-decoration: none;
+  font-weight: 600;
+}
+.doc-links a:hover {
+  text-decoration: underline;
+}
